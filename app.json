@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "react-native-app",
+    "slug": "react-native-app",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "scheme": "myapp",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": false,
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.example.reactnativeapp",
+      "supportsTabletMode": true
+    },
+    "android": {
+      "package": "com.example.reactnativeapp",
+      "adaptiveIcon": {
+        "backgroundColor": "#1a1a1a"
+      },
+      "versionCode": 1
+    },
+    "web": {
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 34,
+            "targetSdkVersion": 34,
+            "minSdkVersion": 24
+          },
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "dac2957b-b4c2-46fa-8d8b-9b569673ddee"
+      }
+    }
+  }
+}
