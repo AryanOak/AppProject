@@ -11,8 +11,7 @@
       "**/*"
     ],
     "ios": {
-      "bundleIdentifier": "com.example.reactnativeapp",
-      "supportsTabletMode": true
+      "bundleIdentifier": "com.example.reactnativeapp"
     },
     "android": {
       "package": "com.example.reactnativeapp",
@@ -30,9 +29,10 @@
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 34,
+            "compileSdkVersion": 35,
             "targetSdkVersion": 34,
-            "minSdkVersion": 24
+            "minSdkVersion": 24,
+            "kotlinVersion": "2.0.21"
           },
           "ios": {
             "deploymentTarget": "15.1"
@@ -42,7 +42,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "dac2957b-b4c2-46fa-8d8b-9b569673ddee"
+        "projectId": "df588302-2a84-43c3-a68d-c0e13b367ca1"
       }
     }
   }
