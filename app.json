@@ -7,7 +7,6 @@
     "scheme": "myapp",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": false,
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -20,7 +19,8 @@
       "adaptiveIcon": {
         "backgroundColor": "#1a1a1a"
       },
-      "versionCode": 1
+      "versionCode": 1,
+      "newArchEnabled": true
     },
     "web": {
       "output": "single"
