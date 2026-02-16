@@ -1,70 +1,91 @@
-import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Ionicons } from '@expo/vector-icons';
+
+const BASE_ICONS = ['home', 'search', 'chat', 'profile'];
+
+const iconName = {
+  home: 'home',
+  search: 'search-outline',
+  chat: 'chatbubble-outline',
+  profile: 'person-outline',
+};
 
 const FloatingBottomBar = ({ activeTab }) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const [barWidth, setBarWidth] = useState(0);
+  const [selected, setSelected] = useState(activeTab === 'Home' ? 'home' : 'search');
+  const sliderX = useRef(new Animated.Value(0)).current;
 
-  const goToHome = () => {
-    if (activeTab !== 'Home') {
+  const slotWidth = useMemo(() => {
+    if (!barWidth) {
+      return 0;
+    }
+    return (barWidth - 20) / BASE_ICONS.length;
+  }, [barWidth]);
+
+  useEffect(() => {
+    if (!slotWidth) {
+      return;
+    }
+    const index = BASE_ICONS.indexOf(selected);
+    const toValue = 10 + index * slotWidth + 3;
+    Animated.spring(sliderX, {
+      toValue,
+      useNativeDriver: true,
+      speed: 14,
+      bounciness: 8,
+    }).start();
+  }, [selected, slotWidth, sliderX]);
+
+  const onBasePress = (key) => {
+    setSelected(key);
+    if (key === 'home') {
       navigation.navigate('Home');
     }
   };
 
-  const goToTwinkle = () => {
-    if (activeTab !== 'Twinkle') {
-      navigation.navigate('Twinkle');
-    }
+  const onTwinklePress = () => {
+    navigation.navigate('Twinkle');
   };
 
   return (
     <View style={[styles.wrapper, { bottom: insets.bottom + 8 }]}>
-      <View style={styles.bar}>
-        <TouchableOpacity
-          onPress={goToHome}
-          style={[styles.iconButton, styles.greenGlowButton]}
-          activeOpacity={0.85}
-        >
-          <MaterialCommunityIcons
-            name="home"
-            size={22}
-            color={activeTab === 'Home' ? '#88F4A1' : '#F2F4F8'}
-          />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.iconButton} activeOpacity={1}>
-          <MaterialCommunityIcons name="magnify" size={22} color="#F2F4F8" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.iconButton} activeOpacity={1}>
-          <MaterialCommunityIcons name="message-text-outline" size={21} color="#F2F4F8" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.iconButton} activeOpacity={1}>
-          <MaterialCommunityIcons name="account-circle-outline" size={22} color="#F2F4F8" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={goToTwinkle}
-          style={[styles.iconButton, styles.greenGlowButton]}
-          activeOpacity={0.9}
-        >
-          {activeTab === 'Twinkle' ? (
-            <LinearGradient
-              colors={['#8EF6A2', '#41CC79', '#1E9954']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.twinkleActiveBg}
-            >
-              <MaterialCommunityIcons name="star-four-points" size={18} color="#102916" />
-            </LinearGradient>
-          ) : (
-            <MaterialCommunityIcons name="star-four-points" size={20} color="#F2F4F8" />
+      <View style={styles.row}>
+        <View style={styles.bar} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+          {slotWidth > 0 && (
+            <Animated.View
+              style={[
+                styles.slider,
+                {
+                  width: slotWidth - 6,
+                  transform: [{ translateX: sliderX }],
+                },
+              ]}
+            />
           )}
+
+          {BASE_ICONS.map((key) => (
+            <TouchableOpacity
+              key={key}
+              style={styles.iconButton}
+              onPress={() => onBasePress(key)}
+              activeOpacity={0.85}
+            >
+              <Ionicons
+                name={iconName[key]}
+                size={key === 'chat' ? 22 : 24}
+                color={selected === key ? '#35F28C' : '#F2F4F8'}
+              />
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <TouchableOpacity style={styles.twinkleButton} onPress={onTwinklePress} activeOpacity={0.9}>
+          <Ionicons name="sparkles" size={24} color="#36F38F" />
         </TouchableOpacity>
       </View>
     </View>
@@ -76,42 +97,59 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    alignItems: 'center',
     zIndex: 30,
+    alignItems: 'center',
   },
-  bar: {
+  row: {
     width: '92%',
-    minHeight: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(34, 34, 36, 0.92)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+  },
+  bar: {
+    flex: 1,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: 'rgba(35, 36, 40, 0.88)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    overflow: 'hidden',
+  },
+  slider: {
+    position: 'absolute',
+    height: 44,
+    top: 7,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    flex: 1,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 2,
   },
-  greenGlowButton: {
-    shadowColor: '#63E98C',
-    shadowOpacity: 0.45,
-    shadowRadius: 8,
+  twinkleButton: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    marginLeft: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(20, 122, 78, 0.48)',
+    borderWidth: 1,
+    borderColor: 'rgba(143, 255, 197, 0.75)',
+    shadowColor: '#2FFF90',
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 0 },
-    elevation: 6,
-  },
-  twinkleActiveBg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    elevation: 8,
   },
 });
 

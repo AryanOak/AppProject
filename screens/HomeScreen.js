@@ -1,104 +1,205 @@
 ﻿import React from 'react';
-import { View, FlatList, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { Text } from 'react-native-paper';
+import { View, FlatList, StyleSheet, Image, TouchableOpacity, Text } from 'react-native';
 import { MotiView } from 'moti';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FloatingBottomBar from '../components/FloatingBottomBar';
 
-const HomeScreen = () => {
-  const posts = [
-    {
-      id: 1,
-      community: 'c/buildingpublic',
-      author: 'Nikhila Shah',
-      time: '7h',
-      title: 'Fintech GTO Validation Session',
-      content:
-        'We have a Demo Day in 2 weeks and our pitch deck needs work. Looking for founders/investors who can provide.',
-      replies: 26,
-      likes: 12,
-      avatar: 'https://i.pravatar.cc/150?img=1',
+const posts = [
+  {
+    id: 1,
+    community: 'c/buildinpublic',
+    author: 'Nikhila Shah',
+    time: '7h',
+    space: 'New Info Space',
+    title: 'Fintech CTO Validation Session',
+    content:
+      'We have Demo Day in 2 weeks and our pitch deck needs work. Looking for founders/investors who can provide.',
+    replies: 26,
+    likes: 112,
+    avatar: 'https://i.pravatar.cc/150?img=15',
+    preview: {
+      avatar: 'https://i.pravatar.cc/150?img=32',
+      header: 'c/buildinpublic · Akash Agarwal · 7h',
+      text: 'Our team just closed a $2M seed round! 🎉',
+      meta: '26 replies · 112 likes',
     },
-    {
-      id: 2,
-      community: 'c/buildingpublic',
-      author: 'Akash Agarwal',
-      time: '7h',
-      title: 'Our team just closed a $2M seed round',
-      content:
-        'Started this journey 2 years ago with just an idea. Now we are a team of 5, closed our seed round and launching next month.',
-      replies: 26,
-      likes: 12,
-      avatar: 'https://i.pravatar.cc/150?img=2',
-    },
-    {
-      id: 3,
-      community: 'c/buildingpublic',
-      author: 'Nikhila Shah',
-      time: '7h',
-      title: 'Just finished setting up my new home office!',
-      image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=250&fit=crop',
-      replies: 26,
-      likes: 12,
-      avatar: 'https://i.pravatar.cc/150?img=1',
-    },
-  ];
+    replyAvatars: ['https://i.pravatar.cc/150?img=16', 'https://i.pravatar.cc/150?img=22'],
+  },
+  {
+    id: 2,
+    community: 'c/buildinpublic',
+    author: 'Nikhila Shah',
+    time: '7h',
+    space: 'New Info Space',
+    title: 'Just finished setting up my new home office! What do you think?',
+    image: 'https://picsum.photos/id/1015/900/650',
+    replies: 12,
+    likes: 84,
+    avatar: 'https://i.pravatar.cc/150?img=47',
+    replyAvatars: ['https://i.pravatar.cc/150?img=41', 'https://i.pravatar.cc/150?img=56'],
+  },
+  {
+    id: 3,
+    community: 'c/buildinpublic',
+    author: 'Alex Kim',
+    time: '2h',
+    space: 'New Info Space',
+    title: 'Launching our new app today!',
+    content: "Excited to share what we've built. Feedback welcome!",
+    replies: 8,
+    likes: 41,
+    avatar: 'https://i.pravatar.cc/150?img=12',
+    replyAvatars: ['https://i.pravatar.cc/150?img=13', 'https://i.pravatar.cc/150?img=14'],
+  },
+  {
+    id: 4,
+    community: 'c/buildinpublic',
+    author: 'Riya Desai',
+    time: '1h',
+    space: 'New Info Space',
+    title: 'Built a zero-to-one launch checklist, should I share template?',
+    content:
+      'Happy to post the exact checklist we used for internal launch review. It helped us cut last-minute bugs.',
+    replies: 19,
+    likes: 73,
+    avatar: 'https://i.pravatar.cc/150?img=61',
+    image: 'https://picsum.photos/id/1033/900/650',
+    replyAvatars: ['https://i.pravatar.cc/150?img=18', 'https://i.pravatar.cc/150?img=19'],
+  },
+  {
+    id: 5,
+    community: 'c/buildinpublic',
+    author: 'Harsh Patel',
+    time: '58m',
+    space: 'New Info Space',
+    title: 'Anyone here using AI for support ticket triage?',
+    content:
+      'We are evaluating priority classification + routing. Looking for what worked and what failed in production.',
+    replies: 14,
+    likes: 39,
+    avatar: 'https://i.pravatar.cc/150?img=62',
+    replyAvatars: ['https://i.pravatar.cc/150?img=27', 'https://i.pravatar.cc/150?img=28'],
+  },
+  {
+    id: 6,
+    community: 'c/buildinpublic',
+    author: 'Maya Lee',
+    time: '34m',
+    space: 'New Info Space',
+    title: 'Our first paid cohort crossed 100 users today',
+    content: 'Big milestone for us. Next focus is retention week-2 and feature adoption.',
+    replies: 31,
+    likes: 146,
+    avatar: 'https://i.pravatar.cc/150?img=63',
+    image: 'https://picsum.photos/id/1005/900/650',
+    replyAvatars: ['https://i.pravatar.cc/150?img=29', 'https://i.pravatar.cc/150?img=30'],
+  },
+];
 
-  const PostItem = ({ post, index }) => (
+const PostItem = ({ item, index, isLast }) => {
+  const [imageFailed, setImageFailed] = React.useState(false);
+
+  return (
     <MotiView
-      from={{ opacity: 0, translateY: 10 }}
+      from={{ opacity: 0, translateY: 8 }}
       animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: 'timing', duration: 400, delay: index * 100 }}
+      transition={{ type: 'timing', duration: 350, delay: index * 80 }}
     >
-      <View style={styles.post}>
-        <View style={styles.postHeader}>
-          <Image source={{ uri: post.avatar }} style={styles.avatar} />
-          <View style={styles.postInfo}>
-            <Text style={styles.community}>{post.community}</Text>
-            <Text style={styles.authorTime}>{post.author} - {post.time}</Text>
+      <View style={styles.postRow}>
+        <View style={styles.leftRail}>
+          <Image source={{ uri: item.avatar }} style={styles.avatar} />
+          {!isLast && <View style={styles.verticalLine} />}
+        </View>
+
+        <View style={styles.postMain}>
+          <Text style={styles.metaLine}>
+            {item.community} · {item.author} · {item.time}
+          </Text>
+          <Text style={styles.spaceText}>{item.space}</Text>
+
+          <Text style={styles.postTitle}>{item.title}</Text>
+          {!!item.content && <Text style={styles.postContent}>{item.content}</Text>}
+
+          {item.preview && (
+            <View style={styles.previewCard}>
+              <View style={styles.previewHeader}>
+                <Image source={{ uri: item.preview.avatar }} style={styles.previewAvatar} />
+                <Text style={styles.previewHeaderText}>{item.preview.header}</Text>
+              </View>
+              <Text style={styles.previewBody}>{item.preview.text}</Text>
+              <Text style={styles.previewMeta}>{item.preview.meta}</Text>
+            </View>
+          )}
+
+          {item.image && !imageFailed && (
+            <Image
+              source={{ uri: item.image }}
+              style={styles.postImage}
+              resizeMode="cover"
+              onError={() => setImageFailed(true)}
+            />
+          )}
+
+          <View style={styles.actionRow}>
+            <TouchableOpacity style={styles.actionBtn} activeOpacity={0.8}>
+              <Ionicons name="heart-outline" size={25} color="#E9EDF2" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionBtn} activeOpacity={0.8}>
+              <Ionicons name="chatbubble-outline" size={23} color="#E9EDF2" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionBtn} activeOpacity={0.8}>
+              <Ionicons name="repeat-outline" size={23} color="#E9EDF2" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionBtn} activeOpacity={0.8}>
+              <Ionicons name="paper-plane-outline" size={23} color="#E9EDF2" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.replyRow}>
+            <View style={styles.replyAvatars}>
+              <Image source={{ uri: item.replyAvatars[0] }} style={styles.replyAvatarFront} />
+              <Image source={{ uri: item.replyAvatars[1] }} style={styles.replyAvatarBack} />
+            </View>
+            <Text style={styles.replyText}>{item.replies} replies</Text>
           </View>
         </View>
-
-        <Text style={styles.postTitle}>{post.title}</Text>
-        {!!post.content && <Text style={styles.postContent}>{post.content}</Text>}
-
-        {post.image && <Image source={{ uri: post.image }} style={styles.postImage} />}
-
-        <View style={styles.actions}>
-          <TouchableOpacity style={styles.actionBtn}>
-            <MaterialCommunityIcons name="heart-outline" size={21} color="#E6E8EC" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn}>
-            <MaterialCommunityIcons name="comment-outline" size={21} color="#E6E8EC" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn}>
-            <MaterialCommunityIcons name="repeat" size={21} color="#E6E8EC" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn}>
-            <MaterialCommunityIcons name="send-outline" size={20} color="#E6E8EC" />
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.stats}>{post.replies} replies - {post.likes} likes</Text>
       </View>
     </MotiView>
   );
+};
+
+const HomeScreen = () => {
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity>
-          <MaterialCommunityIcons name="menu" size={22} color="#ffffff" />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}> 
+        <TouchableOpacity activeOpacity={0.8}>
+          <Ionicons name="menu-outline" size={28} color="#F2F4F8" />
         </TouchableOpacity>
-        <TouchableOpacity>
-          <MaterialCommunityIcons name="magnify" size={22} color="#ffffff" />
+
+        <View style={styles.headerCenter}>
+          <Ionicons name="logo-instagram" size={18} color="#F2F4F8" />
+          <View style={styles.centerPills}>
+            <View style={styles.pill} />
+            <View style={styles.pill} />
+          </View>
+          <Ionicons name="infinite-outline" size={21} color="#F2F4F8" />
+          <View style={styles.dot} />
+        </View>
+
+        <TouchableOpacity activeOpacity={0.8}>
+          <Ionicons name="search-outline" size={25} color="#F2F4F8" />
         </TouchableOpacity>
       </View>
 
       <FlatList
         data={posts}
-        renderItem={({ item, index }) => <PostItem post={item} index={index} />}
-        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item, index }) => (
+          <PostItem item={item} index={index} isLast={index === posts.length - 1} />
+        )}
+        keyExtractor={(item) => String(item.id)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContent}
       />
@@ -111,79 +212,170 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#050608',
   },
   header: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#333333',
+    justifyContent: 'space-between',
+  },
+  headerCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  centerPills: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  pill: {
+    width: 18,
+    height: 12,
+    borderRadius: 8,
+    backgroundColor: '#F2F4F8',
+  },
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#F2F4F8',
   },
   feedContent: {
-    paddingBottom: 120,
+    paddingHorizontal: 12,
+    paddingBottom: 180,
   },
-  post: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#333333',
-  },
-  postHeader: {
+  postRow: {
     flexDirection: 'row',
-    marginBottom: 10,
+    gap: 10,
+    marginBottom: 26,
+  },
+  leftRail: {
+    width: 46,
+    alignItems: 'center',
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginRight: 10,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    marginTop: 6,
   },
-  postInfo: {
+  verticalLine: {
+    width: 1.2,
     flex: 1,
-    justifyContent: 'center',
+    marginTop: 8,
+    backgroundColor: '#2D3138',
   },
-  community: {
-    color: '#ffffff',
+  postMain: {
+    flex: 1,
+    paddingTop: 4,
+  },
+  metaLine: {
+    color: '#ECEFF5',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  spaceText: {
+    color: '#9DA2AE',
     fontSize: 12,
-    fontWeight: '600',
-  },
-  authorTime: {
-    color: '#999999',
-    fontSize: 11,
     marginTop: 2,
   },
   postTitle: {
-    color: '#ffffff',
-    fontSize: 14,
+    marginTop: 8,
+    color: '#FFFFFF',
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '700',
-    marginBottom: 6,
   },
   postContent: {
-    color: '#cccccc',
+    marginTop: 6,
+    color: '#DEE2EA',
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  previewCard: {
+    marginTop: 12,
+    padding: 10,
+    borderRadius: 14,
+    backgroundColor: '#101216',
+    borderWidth: 1,
+    borderColor: '#252A33',
+  },
+  previewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  previewAvatar: {
+    width: 25,
+    height: 25,
+    borderRadius: 12.5,
+    marginRight: 8,
+  },
+  previewHeaderText: {
+    color: '#B7BDC8',
+    fontSize: 14,
+  },
+  previewBody: {
+    color: '#F1F4FA',
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  previewMeta: {
+    marginTop: 6,
+    color: '#B7BDC8',
     fontSize: 13,
-    lineHeight: 18,
-    marginBottom: 10,
   },
   postImage: {
     width: '100%',
-    height: 180,
-    borderRadius: 6,
-    marginBottom: 10,
+    height: 220,
+    borderRadius: 24,
+    marginTop: 12,
+    backgroundColor: '#12151b',
   },
-  actions: {
+  actionRow: {
     flexDirection: 'row',
-    marginVertical: 8,
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 18,
   },
   actionBtn: {
-    paddingRight: 20,
+    paddingVertical: 2,
   },
-  stats: {
-    color: '#666666',
-    fontSize: 11,
-    marginTop: 4,
+  replyRow: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  replyAvatars: {
+    width: 44,
+    height: 22,
+    marginRight: 8,
+  },
+  replyAvatarFront: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    position: 'absolute',
+    left: 0,
+    borderWidth: 1,
+    borderColor: '#050608',
+  },
+  replyAvatarBack: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    position: 'absolute',
+    left: 14,
+    borderWidth: 1,
+    borderColor: '#050608',
+  },
+  replyText: {
+    color: '#DFE4EC',
+    fontSize: 15,
+    fontWeight: '500',
   },
 });
 

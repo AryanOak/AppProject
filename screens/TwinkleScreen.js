@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import Icon from 'react-native-vector-icons/Feather';
-import MaterialIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Feather as Icon } from '@expo/vector-icons';
+import { MaterialCommunityIcons as MaterialIcon } from '@expo/vector-icons';
 import FloatingBottomBar from '../components/FloatingBottomBar';
 
 const suggestions = [
@@ -60,7 +60,7 @@ const TwinkleScreen = () => {
           >
             <View style={styles.inputWrap}>
               <TextInput
-                placeholder="Ask InfAI anything..."
+                placeholder="Ask Inf AI anything..."
                 placeholderTextColor="#A7ABB4"
                 style={styles.input}
               />
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.10)',
     paddingHorizontal: 14,
-    marginBottom: 100,
+    marginBottom: 120,
   },
   input: {
     flex: 1,

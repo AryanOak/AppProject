@@ -3,7 +3,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import HomeScreen from './screens/HomeScreen';
 import TwinkleScreen from './screens/TwinkleScreen';
@@ -29,24 +28,7 @@ export default function App() {
       <PaperProvider theme={theme}>
         <NavigationContainer>
           <Tab.Navigator
-            screenOptions={({ route }) => ({
-              tabBarIcon: ({ focused, color, size }) => {
-                let iconName;
-
-                if (route.name === 'Home') {
-                  iconName = focused ? 'home' : 'home-outline';
-                } else if (route.name === 'Twinkle') {
-                  iconName = focused ? 'lightbulb' : 'lightbulb-outline';
-                }
-
-                return (
-                  <MaterialCommunityIcons
-                    name={iconName}
-                    size={size}
-                    color={color}
-                  />
-                );
-              },
+            screenOptions={{
               tabBarActiveTintColor: '#6366f1',
               tabBarInactiveTintColor: '#666666',
               headerShown: false,
@@ -57,7 +39,7 @@ export default function App() {
                 fontSize: 12,
                 marginBottom: 5,
               },
-            })}
+            }}
           >
             <Tab.Screen
               name="Home"
