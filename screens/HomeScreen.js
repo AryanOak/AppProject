@@ -3,7 +3,6 @@ import { View, FlatList, StyleSheet, Image, TouchableOpacity, Text } from 'react
 import { MotiView } from 'moti';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FloatingBottomBar from '../components/FloatingBottomBar';
 
 const posts = [
   {
@@ -203,8 +202,6 @@ const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContent}
       />
-
-      <FloatingBottomBar activeTab="Home" />
     </View>
   );
 };

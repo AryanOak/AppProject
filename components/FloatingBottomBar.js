@@ -17,8 +17,14 @@ const FloatingBottomBar = ({ activeTab }) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
-  const [selected, setSelected] = useState(activeTab === 'Home' ? 'home' : 'search');
+  const [selected, setSelected] = useState(activeTab || 'home');
   const sliderX = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (activeTab) {
+      setSelected(activeTab);
+    }
+  }, [activeTab]);
 
   const slotWidth = useMemo(() => {
     if (!barWidth) {
@@ -31,7 +37,7 @@ const FloatingBottomBar = ({ activeTab }) => {
     if (!slotWidth) {
       return;
     }
-    const index = BASE_ICONS.indexOf(selected);
+    const index = Math.max(BASE_ICONS.indexOf(selected), 0);
     const toValue = 10 + index * slotWidth + 3;
     Animated.spring(sliderX, {
       toValue,
@@ -43,8 +49,24 @@ const FloatingBottomBar = ({ activeTab }) => {
 
   const onBasePress = (key) => {
     setSelected(key);
+
     if (key === 'home') {
       navigation.navigate('Home');
+      return;
+    }
+
+    if (key === 'search') {
+      navigation.navigate('Search');
+      return;
+    }
+
+    if (key === 'chat') {
+      navigation.navigate('Comment');
+      return;
+    }
+
+    if (key === 'profile') {
+      navigation.navigate('Profile');
     }
   };
 

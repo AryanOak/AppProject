@@ -1,13 +1,18 @@
+﻿import 'react-native-gesture-handler';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 
 import HomeScreen from './screens/HomeScreen';
 import TwinkleScreen from './screens/TwinkleScreen';
+import SearchScreen from './screens/SearchScreen';
+import CommentScreen from './screens/CommentScreen';
+import ProfileScreen from './screens/ProfileScreen';
+import FloatingBottomBar from './components/FloatingBottomBar';
 
-const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
 const theme = {
   colors: {
@@ -22,40 +27,76 @@ const theme = {
   },
 };
 
+const rightFadeInterpolator = ({ current, layouts }) => ({
+  cardStyle: {
+    opacity: current.progress,
+    transform: [
+      {
+        translateX: current.progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [layouts.screen.width * 0.2, 0],
+        }),
+      },
+    ],
+  },
+});
+
+const routeToTab = {
+  Home: 'home',
+  Search: 'search',
+  Comment: 'chat',
+  Profile: 'profile',
+};
+
 export default function App() {
+  const navigationRef = useNavigationContainerRef();
+  const [currentRoute, setCurrentRoute] = React.useState('Home');
+
   return (
     <SafeAreaProvider>
       <PaperProvider theme={theme}>
-        <NavigationContainer>
-          <Tab.Navigator
+        <NavigationContainer
+          ref={navigationRef}
+          onReady={() => {
+            const initialRoute = navigationRef.getCurrentRoute()?.name ?? 'Home';
+            setCurrentRoute(initialRoute);
+          }}
+          onStateChange={() => {
+            const route = navigationRef.getCurrentRoute()?.name;
+            if (route) {
+              setCurrentRoute(route);
+            }
+          }}
+        >
+          <Stack.Navigator
+            initialRouteName="Home"
             screenOptions={{
-              tabBarActiveTintColor: '#6366f1',
-              tabBarInactiveTintColor: '#666666',
               headerShown: false,
-              tabBarStyle: {
-                display: 'none',
+              gestureEnabled: true,
+              cardStyleInterpolator: rightFadeInterpolator,
+              transitionSpec: {
+                open: {
+                  animation: 'timing',
+                  config: { duration: 240 },
+                },
+                close: {
+                  animation: 'timing',
+                  config: { duration: 210 },
+                },
               },
-              tabBarLabelStyle: {
-                fontSize: 12,
-                marginBottom: 5,
-              },
+              cardStyle: { backgroundColor: '#050608' },
             }}
           >
-            <Tab.Screen
-              name="Home"
-              component={HomeScreen}
-              options={{
-                tabBarLabel: 'Home',
-              }}
-            />
-            <Tab.Screen
-              name="Twinkle"
-              component={TwinkleScreen}
-              options={{
-                tabBarLabel: 'Twinkle',
-              }}
-            />
-          </Tab.Navigator>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Search" component={SearchScreen} />
+            <Stack.Screen name="Comment" component={CommentScreen} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Twinkle" component={TwinkleScreen} />
+          </Stack.Navigator>
+
+          {currentRoute !== 'Twinkle' && (
+            <FloatingBottomBar activeTab={routeToTab[currentRoute] || 'home'} />
+          )}
         </NavigationContainer>
       </PaperProvider>
     </SafeAreaProvider>

@@ -7,12 +7,13 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  BackHandler,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather as Icon } from '@expo/vector-icons';
 import { MaterialCommunityIcons as MaterialIcon } from '@expo/vector-icons';
-import FloatingBottomBar from '../components/FloatingBottomBar';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 const suggestions = [
   { icon: 'search', text: 'Search for anything' },
@@ -21,12 +22,30 @@ const suggestions = [
 ];
 
 const TwinkleScreen = () => {
+  const navigation = useNavigation();
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        navigation.navigate('Home');
+        return true;
+      };
+
+      const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => sub.remove();
+    }, [navigation])
+  );
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <LinearGradient colors={['#121212', '#0f0f0f']} style={styles.screenBg}>
         <View style={styles.panel}>
           <View style={styles.headerRow}>
-            <TouchableOpacity style={styles.headerButton} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={styles.headerButton}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('Home')}
+            >
               <Icon name="rotate-ccw" size={18} color="#B9BDC7" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.headerButton} activeOpacity={0.8}>
@@ -70,8 +89,6 @@ const TwinkleScreen = () => {
             </View>
           </KeyboardAvoidingView>
         </View>
-
-        <FloatingBottomBar activeTab="Twinkle" />
       </LinearGradient>
     </SafeAreaView>
   );
@@ -158,7 +175,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.10)',
     paddingHorizontal: 14,
-    marginBottom: 120,
+    marginBottom: 40,
   },
   input: {
     flex: 1,
