@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Animated, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,13 @@ const iconName = {
   search: 'search-outline',
   chat: 'chatbubble-outline',
   profile: 'person-outline',
+};
+
+const textLabel = {
+  home: 'Home',
+  search: 'Search',
+  chat: 'Chat',
+  profile: 'Profile',
 };
 
 const FloatingBottomBar = ({ activeTab }) => {
@@ -94,7 +101,7 @@ const FloatingBottomBar = ({ activeTab }) => {
               style={[
                 styles.slider,
                 {
-                  width: slotWidth - 6,
+                  width: slotWidth - 10,
                   transform: [{ translateX: sliderX }],
                   backgroundColor: palette.sliderBg,
                   borderColor: palette.sliderBorder,
@@ -115,6 +122,16 @@ const FloatingBottomBar = ({ activeTab }) => {
                 size={key === 'chat' ? 22 : 24}
                 color={selected === key ? palette.active : palette.icon}
               />
+              <Text
+                style={[
+                  styles.iconLabel,
+                  {
+                    color: selected === key ? palette.active : palette.textPrimary,
+                  },
+                ]}
+              >
+                {textLabel[key]}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -165,10 +182,11 @@ const styles = StyleSheet.create({
   },
   slider: {
     position: 'absolute',
-    height: 44,
-    top: 7,
+    height: 47,
+    top: 5,
     borderRadius: 22,
     borderWidth: 1,
+    paddingHorizontal: 8,
   },
   iconButton: {
     flex: 1,
@@ -177,6 +195,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
   },
+  iconLabel: {
+    fontSize: 10,
+    marginTop: 4,
+    fontWeight: '500',
+  },
   twinkleButton: {
     width: 58,
     height: 58,
@@ -184,11 +207,11 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
+    borderWidth: 0,
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 0,
   },
 });
 

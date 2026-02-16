@@ -24,13 +24,16 @@ const darkPalette = {
   twinkleScreenEnd: '#0f0f0f',
   twinkleInputBg: 'rgba(255, 255, 255, 0.07)',
   twinkleInputBorder: 'rgba(255, 255, 255, 0.10)',
+  searchHeaderBg: '#1A1A1E',
+  searchHeaderText: '#F1F4FA',
+  searchMenuBg: '#232428',
 };
 
 const lightPalette = {
   mode: 'light',
   background: '#F3F5F8',
-  card: '#FFFFFF',
-  surface: '#F7F9FC',
+  card: '#FFFFFF', 
+  surface: '#F7F9FC', 
   panel: '#FFFFFF',
   textPrimary: '#10131A',
   textSecondary: '#5D6675',
@@ -50,6 +53,9 @@ const lightPalette = {
   twinkleScreenEnd: '#EDF1F8',
   twinkleInputBg: '#F1F4FA',
   twinkleInputBorder: '#D8DFEA',
+  searchHeaderBg: '#FFFFFF',
+  searchHeaderText: '#10131A',
+  searchMenuBg: '#F7F9FC',
 };
 
 const ThemeContext = React.createContext({
