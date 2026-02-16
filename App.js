@@ -11,21 +11,9 @@ import SearchScreen from './screens/SearchScreen';
 import CommentScreen from './screens/CommentScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import FloatingBottomBar from './components/FloatingBottomBar';
+import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 
 const Stack = createStackNavigator();
-
-const theme = {
-  colors: {
-    primary: '#6366f1',
-    accent: '#818cf8',
-    background: '#1a1a1a',
-    surface: '#2a2a2a',
-    error: '#ef4444',
-    text: '#ffffff',
-    disabled: '#666666',
-    placeholder: '#999999',
-  },
-};
 
 const rightFadeInterpolator = ({ current, layouts }) => ({
   cardStyle: {
@@ -48,57 +36,82 @@ const routeToTab = {
   Profile: 'profile',
 };
 
-export default function App() {
+const AppShell = () => {
   const navigationRef = useNavigationContainerRef();
   const [currentRoute, setCurrentRoute] = React.useState('Home');
+  const { palette } = useAppTheme();
+
+  const paperTheme = React.useMemo(
+    () => ({
+      colors: {
+        primary: palette.active,
+        accent: palette.active,
+        background: palette.background,
+        surface: palette.surface,
+        error: '#ef4444',
+        text: palette.textPrimary,
+        disabled: palette.textMuted,
+        placeholder: palette.textSecondary,
+      },
+    }),
+    [palette]
+  );
 
   return (
-    <SafeAreaProvider>
-      <PaperProvider theme={theme}>
-        <NavigationContainer
-          ref={navigationRef}
-          onReady={() => {
-            const initialRoute = navigationRef.getCurrentRoute()?.name ?? 'Home';
-            setCurrentRoute(initialRoute);
-          }}
-          onStateChange={() => {
-            const route = navigationRef.getCurrentRoute()?.name;
-            if (route) {
-              setCurrentRoute(route);
-            }
+    <PaperProvider theme={paperTheme}>
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={() => {
+          const initialRoute = navigationRef.getCurrentRoute()?.name ?? 'Home';
+          setCurrentRoute(initialRoute);
+        }}
+        onStateChange={() => {
+          const route = navigationRef.getCurrentRoute()?.name;
+          if (route) {
+            setCurrentRoute(route);
+          }
+        }}
+      >
+        <Stack.Navigator
+          initialRouteName="Home"
+          screenOptions={{
+            headerShown: false,
+            gestureEnabled: true,
+            cardStyleInterpolator: rightFadeInterpolator,
+            transitionSpec: {
+              open: {
+                animation: 'timing',
+                config: { duration: 240 },
+              },
+              close: {
+                animation: 'timing',
+                config: { duration: 210 },
+              },
+            },
+            cardStyle: { backgroundColor: palette.background },
           }}
         >
-          <Stack.Navigator
-            initialRouteName="Home"
-            screenOptions={{
-              headerShown: false,
-              gestureEnabled: true,
-              cardStyleInterpolator: rightFadeInterpolator,
-              transitionSpec: {
-                open: {
-                  animation: 'timing',
-                  config: { duration: 240 },
-                },
-                close: {
-                  animation: 'timing',
-                  config: { duration: 210 },
-                },
-              },
-              cardStyle: { backgroundColor: '#050608' },
-            }}
-          >
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="Search" component={SearchScreen} />
-            <Stack.Screen name="Comment" component={CommentScreen} />
-            <Stack.Screen name="Profile" component={ProfileScreen} />
-            <Stack.Screen name="Twinkle" component={TwinkleScreen} />
-          </Stack.Navigator>
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Search" component={SearchScreen} />
+          <Stack.Screen name="Comment" component={CommentScreen} />
+          <Stack.Screen name="Profile" component={ProfileScreen} />
+          <Stack.Screen name="Twinkle" component={TwinkleScreen} />
+        </Stack.Navigator>
 
-          {currentRoute !== 'Twinkle' && (
-            <FloatingBottomBar activeTab={routeToTab[currentRoute] || 'home'} />
-          )}
-        </NavigationContainer>
-      </PaperProvider>
+        {currentRoute !== 'Twinkle' && (
+          <FloatingBottomBar activeTab={routeToTab[currentRoute] || 'home'} />
+        )}
+      </NavigationContainer>
+    </PaperProvider>
+  );
+};
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

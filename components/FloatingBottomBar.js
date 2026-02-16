@@ -3,6 +3,7 @@ import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useAppTheme } from '../context/ThemeContext';
 
 const BASE_ICONS = ['home', 'search', 'chat', 'profile'];
 
@@ -16,6 +17,7 @@ const iconName = {
 const FloatingBottomBar = ({ activeTab }) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { palette } = useAppTheme();
   const [barWidth, setBarWidth] = useState(0);
   const [selected, setSelected] = useState(activeTab || 'home');
   const sliderX = useRef(new Animated.Value(0)).current;
@@ -77,7 +79,16 @@ const FloatingBottomBar = ({ activeTab }) => {
   return (
     <View style={[styles.wrapper, { bottom: insets.bottom + 8 }]}>
       <View style={styles.row}>
-        <View style={styles.bar} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+        <View
+          style={[
+            styles.bar,
+            {
+              backgroundColor: palette.barBg,
+              borderColor: palette.barBorder,
+            },
+          ]}
+          onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+        >
           {slotWidth > 0 && (
             <Animated.View
               style={[
@@ -85,6 +96,8 @@ const FloatingBottomBar = ({ activeTab }) => {
                 {
                   width: slotWidth - 6,
                   transform: [{ translateX: sliderX }],
+                  backgroundColor: palette.sliderBg,
+                  borderColor: palette.sliderBorder,
                 },
               ]}
             />
@@ -100,14 +113,25 @@ const FloatingBottomBar = ({ activeTab }) => {
               <Ionicons
                 name={iconName[key]}
                 size={key === 'chat' ? 22 : 24}
-                color={selected === key ? '#35F28C' : '#F2F4F8'}
+                color={selected === key ? palette.active : palette.icon}
               />
             </TouchableOpacity>
           ))}
         </View>
 
-        <TouchableOpacity style={styles.twinkleButton} onPress={onTwinklePress} activeOpacity={0.9}>
-          <Ionicons name="sparkles" size={24} color="#36F38F" />
+        <TouchableOpacity
+          style={[
+            styles.twinkleButton,
+            {
+              backgroundColor: palette.twinkleBg,
+              borderColor: palette.twinkleBorder,
+              shadowColor: palette.active,
+            },
+          ]}
+          onPress={onTwinklePress}
+          activeOpacity={0.9}
+        >
+          <Ionicons name="sparkles" size={24} color={palette.active} />
         </TouchableOpacity>
       </View>
     </View>
@@ -132,9 +156,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 58,
     borderRadius: 29,
-    backgroundColor: 'rgba(35, 36, 40, 0.88)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -146,9 +168,7 @@ const styles = StyleSheet.create({
     height: 44,
     top: 7,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   iconButton: {
     flex: 1,
@@ -164,11 +184,8 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(20, 122, 78, 0.48)',
     borderWidth: 1,
-    borderColor: 'rgba(143, 255, 197, 0.75)',
-    shadowColor: '#2FFF90',
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.35,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 0 },
     elevation: 8,
